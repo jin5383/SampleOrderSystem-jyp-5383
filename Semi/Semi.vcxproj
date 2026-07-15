@@ -156,6 +156,7 @@
     <ClCompile Include="Model\Order.cpp" />
     <ClCompile Include="Model\ProductionQueueItem.cpp" />
     <ClCompile Include="Model\DataStore.cpp" />
+    <ClCompile Include="Model\StockUtils.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Controller\AppController.h" />
@@ -165,6 +166,7 @@
     <ClInclude Include="Model\Order.h" />
     <ClInclude Include="Model\ProductionQueueItem.h" />
     <ClInclude Include="Model\DataStore.h" />
+    <ClInclude Include="Model\StockUtils.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
