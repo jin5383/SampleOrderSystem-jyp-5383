@@ -48,6 +48,11 @@ sos::view::MainMenuSummary AppController::BuildMainMenuSummary() const {
 }
 
 void AppController::ShowMainMenuAndSummary() {
+    // Re-sync the FIFO production queue to "now" before computing the
+    // summary (same catch-up rule as PRD.md 7.5), so "생산라인 N건 대기" and
+    // the CONFIRMED/PRODUCING split reflect completions that finished while
+    // the user was on another screen, not just at process start.
+    sos::model::AdvanceProductionQueue(dataStore_);
     view_.ClearScreen();
     view_.ShowMainMenu(BuildMainMenuSummary());
 }
@@ -101,6 +106,12 @@ void AppController::HandleMenuSelection(int choice) {
 
 void AppController::HandleOrderApproval() {
     while (true) {
+        // Re-sync the production queue first (PRD.md 7.5), so the 가용 재고
+        // used below to decide CONFIRMED vs. PRODUCING (PRD.md 7.3.1) always
+        // reflects stock already returned by completed production, not a
+        // stale Sample::stock left over from before this screen was opened.
+        sos::model::AdvanceProductionQueue(dataStore_);
+
         view_.ClearScreen();
         view_.PrintHeader("3. 주문 승인/거절");
 

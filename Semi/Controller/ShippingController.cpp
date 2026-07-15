@@ -3,6 +3,7 @@
 #include <vector>
 
 #include "../Model/Order.h"
+#include "../Model/ProductionScheduler.h"
 #include "../Model/Sample.h"
 #include "../Model/StockUtils.h"
 
@@ -13,6 +14,11 @@ ShippingController::ShippingController(sos::model::DataStore& dataStore, sos::vi
 
 void ShippingController::Run() {
     while (true) {
+        // Re-sync the production queue first (PRD.md 7.5), so the 재고
+        // shown/claimed here reflects any production completed while the
+        // user was on another screen.
+        sos::model::AdvanceProductionQueue(dataStore_);
+
         view_.ClearScreen();
         view_.PrintHeader("6. 출고 처리");
 

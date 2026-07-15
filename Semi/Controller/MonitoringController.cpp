@@ -1,6 +1,7 @@
 #include "MonitoringController.h"
 
 #include "../Model/Order.h"
+#include "../Model/ProductionScheduler.h"
 #include "../Model/Sample.h"
 #include "../Model/StockUtils.h"
 
@@ -72,6 +73,10 @@ std::vector<sos::view::SampleStockRow> MonitoringController::BuildSampleStockRow
 }
 
 void MonitoringController::Run() {
+    // Re-sync the production queue first (PRD.md 7.5), so 재고/수요 판정이
+    // 화면을 열기 전에 이미 완료된 생산 건을 반영하도록 한다.
+    sos::model::AdvanceProductionQueue(dataStore_);
+
     view_.ClearScreen();
     view_.PrintHeader("4. 모니터링");
 
