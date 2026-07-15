@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Semi/Semi.vcxproj" />
+  <Project Path="Semi/Semi.vcxproj" Id="5809da07-ab14-4379-8512-9196fd2cddfa" />
 </Solution>
