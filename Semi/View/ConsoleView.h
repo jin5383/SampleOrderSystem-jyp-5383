@@ -4,6 +4,7 @@
 // DataStore or perform state-transition logic directly (CLAUDE.md 7장);
 // it only formats data handed to it by the Controller and reads raw input.
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -65,6 +66,23 @@ struct SampleRegistrationInput {
     std::string name;
     double avgProductionTime = 0.0;
     double yield = 1.0;
+};
+
+// Currently IN_PROGRESS queue item shown by "5. 생산라인 조회" (PRD.md 7.5).
+// `progressPercent` is already clamped to [0, 100] by the controller.
+struct ProductionInProgressInfo {
+    int orderId = 0;
+    std::string sampleName;
+    int producedQuantity = 0;
+    double progressPercent = 0.0;
+};
+
+// One row of the FIFO-ordered WAITING queue shown by "5. 생산라인 조회".
+struct ProductionWaitingRow {
+    int listNumber = 0;
+    int orderId = 0;
+    std::string sampleName;
+    int producedQuantity = 0;
 };
 
 class ConsoleView {
@@ -157,6 +175,20 @@ public:
 
     // Prompts for a name search keyword (PRD.md 7.1 시료 검색).
     std::string ReadSearchKeyword() const;
+
+    // ---- 5. 생산라인 조회 (PRD.md 7.5) ----
+
+    // Shows the currently IN_PROGRESS queue item (order/sample/실생산량/
+    // progress %), if any.
+    void ShowProductionInProgress(const ProductionInProgressInfo& info) const;
+
+    // Shown when the queue is entirely empty (no IN_PROGRESS and no WAITING
+    // items).
+    void ShowProductionQueueEmpty() const;
+
+    // Shows the FIFO-ordered WAITING queue rows. Shows a placeholder message
+    // when there are none.
+    void ShowProductionWaitingList(const std::vector<ProductionWaitingRow>& rows) const;
 
     // ---- 6. 출고 처리 (PRD.md 7.6) ----
 

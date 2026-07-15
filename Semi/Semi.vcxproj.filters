@@ -37,6 +37,9 @@
     <ClCompile Include="Controller\ShippingController.cpp">
       <Filter>Controller</Filter>
     </ClCompile>
+    <ClCompile Include="Controller\ProductionLineController.cpp">
+      <Filter>Controller</Filter>
+    </ClCompile>
     <ClCompile Include="View\ConsoleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
@@ -50,6 +53,9 @@
       <Filter>Model</Filter>
     </ClCompile>
     <ClCompile Include="Model\ProductionQueueItem.cpp">
+      <Filter>Model</Filter>
+    </ClCompile>
+    <ClCompile Include="Model\ProductionScheduler.cpp">
       <Filter>Model</Filter>
     </ClCompile>
     <ClCompile Include="Model\DataStore.cpp">
@@ -72,6 +78,9 @@
     <ClInclude Include="Controller\ShippingController.h">
       <Filter>Controller</Filter>
     </ClInclude>
+    <ClInclude Include="Controller\ProductionLineController.h">
+      <Filter>Controller</Filter>
+    </ClInclude>
     <ClInclude Include="View\ConsoleView.h">
       <Filter>View</Filter>
     </ClInclude>
@@ -85,6 +94,9 @@
       <Filter>Model</Filter>
     </ClInclude>
     <ClInclude Include="Model\ProductionQueueItem.h">
+      <Filter>Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Model\ProductionScheduler.h">
       <Filter>Model</Filter>
     </ClInclude>
     <ClInclude Include="Model\DataStore.h">

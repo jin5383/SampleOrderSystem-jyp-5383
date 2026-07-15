@@ -9,9 +9,11 @@
 
 #include "../Model/Order.h"
 #include "../Model/ProductionQueueItem.h"
+#include "../Model/ProductionScheduler.h"
 #include "../Model/Sample.h"
 #include "../Model/StockUtils.h"
 #include "OrderController.h"
+#include "ProductionLineController.h"
 #include "SampleController.h"
 #include "ShippingController.h"
 
@@ -36,6 +38,9 @@ std::string FormatCurrentDateTime() {
 
 AppController::AppController() : dataFilePath_(sos::model::kDefaultDataFilePath) {
     dataStore_.Load(dataFilePath_);
+    // Catch up the FIFO production queue for time elapsed while the program
+    // was not running (PRD.md 7.5 재실행 규칙).
+    sos::model::AdvanceProductionQueue(dataStore_);
 }
 
 sos::view::MainMenuSummary AppController::BuildMainMenuSummary() const {
@@ -89,12 +94,14 @@ void AppController::HandleMenuSelection(int choice) {
             view_.ShowNotImplemented("모니터링");
             view_.WaitForEnter();
             break;
-        case 5:
+        case 5: {
             view_.ClearScreen();
             view_.PrintHeader("5. 생산라인 조회");
-            view_.ShowNotImplemented("생산라인 조회");
+            ProductionLineController productionLineController(dataStore_, view_);
+            productionLineController.Show();
             view_.WaitForEnter();
             break;
+        }
         case 6: {
             ShippingController shippingController(dataStore_, view_);
             shippingController.Run();

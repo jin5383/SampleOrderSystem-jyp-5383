@@ -153,11 +153,13 @@
     <ClCompile Include="Controller\OrderController.cpp" />
     <ClCompile Include="Controller\SampleController.cpp" />
     <ClCompile Include="Controller\ShippingController.cpp" />
+    <ClCompile Include="Controller\ProductionLineController.cpp" />
     <ClCompile Include="View\ConsoleView.cpp" />
     <ClCompile Include="Model\Json.cpp" />
     <ClCompile Include="Model\Sample.cpp" />
     <ClCompile Include="Model\Order.cpp" />
     <ClCompile Include="Model\ProductionQueueItem.cpp" />
+    <ClCompile Include="Model\ProductionScheduler.cpp" />
     <ClCompile Include="Model\DataStore.cpp" />
     <ClCompile Include="Model\StockUtils.cpp" />
   </ItemGroup>
@@ -166,11 +168,13 @@
     <ClInclude Include="Controller\OrderController.h" />
     <ClInclude Include="Controller\SampleController.h" />
     <ClInclude Include="Controller\ShippingController.h" />
+    <ClInclude Include="Controller\ProductionLineController.h" />
     <ClInclude Include="View\ConsoleView.h" />
     <ClInclude Include="Model\Json.h" />
     <ClInclude Include="Model\Sample.h" />
     <ClInclude Include="Model\Order.h" />
     <ClInclude Include="Model\ProductionQueueItem.h" />
+    <ClInclude Include="Model\ProductionScheduler.h" />
     <ClInclude Include="Model\DataStore.h" />
     <ClInclude Include="Model\StockUtils.h" />
   </ItemGroup>
