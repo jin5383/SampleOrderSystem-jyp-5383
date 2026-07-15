@@ -55,4 +55,11 @@ int ComputeClaimedQuantity(const Sample& sample, const std::vector<Order>& allOr
 // stock).
 int ComputeReservedDemand(const Sample& sample, const std::vector<Order>& allOrders);
 
+// Computes 실생산량 = ceil(shortage / yield) (PRD.md 7.3). `yield` is
+// documented as being in (0, 1] with a default of 1.0 (PRD.md 5.1); a
+// degenerate value <= 0 is treated as 1.0 so this never divides by zero.
+// Shared by feat-order-approval (실제 승인 처리) and the 승인 확인 화면
+// 미리보기 (동일 공식이 두 곳에서 어긋나지 않도록, CLAUDE.md 7장 "중복 제거").
+int ComputeProducedQuantity(int shortage, double yield);
+
 } // namespace sos::model

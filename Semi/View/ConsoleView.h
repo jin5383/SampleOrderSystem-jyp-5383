@@ -34,14 +34,29 @@ struct OrderConfirmationInfo {
 // One row of the "접수된 주문 목록" (RESERVED orders) list shown by
 // 3. 주문 승인/거절 (PRD.md 7.3). `listNumber` is the 1-based selection
 // number shown to the user; `orderId` is the underlying Order::id used to
-// look the order back up in DataStore once selected.
+// look the order back up in DataStore once selected; `orderNumber` is the
+// full "ORD-YYYYMMDD-####" display string (ui-examples.md 3장) shown to the
+// user instead of the raw id.
 struct ReservedOrderRow {
     int listNumber = 0;
     int orderId = 0;
+    std::string orderNumber;
     std::string sampleName;
     int sampleStock = 0;
     std::string customerName;
     int quantity = 0;
+};
+
+// Preview of what approving a RESERVED order would do (PRD.md 7.3/7.3.1),
+// shown alongside the approve/reject/cancel choice so the user can see the
+// PRODUCING cost (추가 필요 수량, 예상 생산 시간) before committing, not only
+// after. `stockSufficient == true` means the order would be confirmed
+// immediately; the remaining fields are only meaningful when it's false.
+struct ApprovalPreview {
+    bool stockSufficient = true;
+    int shortage = 0;
+    int producedQuantity = 0;
+    double estimatedProductionMinutes = 0.0;
 };
 
 // One row of the "CONFIRMED 주문 목록" (출고 대기) list shown by
@@ -156,6 +171,14 @@ public:
     // ---- Display-id formatting (view-layer responsibility, PRD.md 5.1/5.2) ----
     // Formats Sample.id as the "S-001" style display id.
     std::string FormatSampleDisplayId(int sampleId) const;
+
+    // Parses a "S-001" style display id (as shown by FormatSampleDisplayId
+    // and used as the 시료 ID input in ui-examples.md 3장) back into the
+    // underlying Sample::id. Case-insensitive on the "S" prefix, tolerant of
+    // leading/trailing whitespace, and accepts any number of digits (not
+    // just the 3-digit zero-padded default). Returns std::nullopt if `input`
+    // does not match the "S-<digits>" shape at all.
+    std::optional<int> ParseSampleDisplayId(const std::string& input) const;
     // Formats Order.id as "ORD-YYYYMMDD-####" given a creation date already
     // formatted as "YYYYMMDD".
     std::string FormatOrderNumber(const std::string& yyyymmdd, int orderId) const;
@@ -174,13 +197,15 @@ public:
     // Shown when there are currently no RESERVED orders to process.
     void ShowNoReservedOrders() const;
 
-    // Shows the detail of the order about to be approved/rejected, before
-    // asking for the approve/reject/cancel choice.
-    void ShowApprovalMenu(const ReservedOrderRow& row) const;
+    // Shows the detail of the order about to be approved/rejected, along
+    // with `preview` of what approving it right now would do (PRD.md
+    // 7.3/7.3.1 — 재고 부족 시 추가 필요 수량과 예상 생산 시간), before asking
+    // for the approve/reject/cancel choice.
+    void ShowApprovalMenu(const ReservedOrderRow& row, const ApprovalPreview& preview) const;
 
-    void ShowApprovalResultConfirmed(int orderId) const;
-    void ShowApprovalResultProducing(int orderId, int shortage, int producedQuantity) const;
-    void ShowRejectionResult(int orderId) const;
+    void ShowApprovalResultConfirmed(const std::string& orderNumber) const;
+    void ShowApprovalResultProducing(const std::string& orderNumber, int shortage, int producedQuantity) const;
+    void ShowRejectionResult(const std::string& orderNumber) const;
 
     // ---- Sample management screens (PRD.md 7.1) ----
 
@@ -206,6 +231,10 @@ public:
     std::string ReadSearchKeyword() const;
 
     // ---- 4. 모니터링 (PRD.md 7.4) ----
+
+    // Shows the current date/time ("YYYY-MM-DD HH:mm:ss") at the top of the
+    // 모니터링 screen, so the user can see how fresh the figures below are.
+    void ShowCurrentDateTime(const std::string& currentDateTime) const;
 
     // Shows the 상태별 주문 건수 table (RESERVED/CONFIRMED/PRODUCING/RELEASE;
     // REJECTED is excluded from aggregation per PRD.md 4.1).

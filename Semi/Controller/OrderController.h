@@ -28,9 +28,10 @@ public:
     void CreateOrder();
 
 private:
-    // Prompts for a sample id, re-prompting on non-integer input or on an
-    // id that does not exist in dataStore_ (PRD.md 7.2). Returns nullptr if
-    // the user cancels by entering 0.
+    // Prompts for the sample's display id ("S-001" style, matching
+    // ui-examples.md 3장 and ConsoleView::FormatSampleDisplayId), re-prompting
+    // on a malformed id or one that does not exist in dataStore_ (PRD.md
+    // 7.2). Returns nullptr if the user cancels by entering 0.
     const sos::model::Sample* PromptForExistingSample();
 
     // Prompts for a positive order quantity, re-prompting until valid.

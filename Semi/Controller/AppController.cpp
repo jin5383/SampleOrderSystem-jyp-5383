@@ -1,6 +1,6 @@
 #include "AppController.h"
 
-#include <cmath>
+#include <string>
 #include <vector>
 
 #include "../Model/DateTimeUtils.h"
@@ -126,6 +126,7 @@ void AppController::HandleOrderApproval() {
             sos::view::ReservedOrderRow row;
             row.listNumber = nextListNumber++;
             row.orderId = order.id;
+            row.orderNumber = FormatOrderNumber(order.id);
             row.sampleName = (sample != nullptr) ? sample->name : "(알 수 없는 시료)";
             row.sampleStock = (sample != nullptr) ? sample->stock : 0;
             row.customerName = order.customerName;
@@ -166,7 +167,7 @@ void AppController::HandleOrderApproval() {
             continue;
         }
 
-        view_.ShowApprovalMenu(selectedRow);
+        view_.ShowApprovalMenu(selectedRow, BuildApprovalPreview(*order));
         int actionChoice = view_.ReadChoice("선택 (1: 승인, 2: 거절, 0: 취소): ");
 
         if (actionChoice == -1 && view_.IsInputClosed()) {
@@ -180,12 +181,34 @@ void AppController::HandleOrderApproval() {
         } else if (actionChoice == 2) {
             order->status = sos::model::OrderStatus::REJECTED;
             dataStore_.UpdateOrder(*order);
-            view_.ShowRejectionResult(order->id);
+            view_.ShowRejectionResult(FormatOrderNumber(order->id));
         } else {
             view_.ShowError("올바른 번호를 입력해 주세요.");
         }
         view_.WaitForEnter();
     }
+}
+
+sos::view::ApprovalPreview AppController::BuildApprovalPreview(const sos::model::Order& order) const {
+    sos::view::ApprovalPreview preview;
+    const sos::model::Sample* sample = dataStore_.FindSample(order.sampleId);
+    if (sample == nullptr) {
+        return preview;
+    }
+
+    // PRD.md 7.3.1: use "가용 재고" (physical stock minus what other
+    // CONFIRMED/PRODUCING orders for this sample already claim), not
+    // Sample::stock directly, to decide CONFIRMED vs. PRODUCING.
+    int availableStock = sos::model::ComputeAvailableStock(*sample, dataStore_.GetAllOrders());
+    if (availableStock >= order.quantity) {
+        return preview; // stockSufficient stays true (default).
+    }
+
+    preview.stockSufficient = false;
+    preview.shortage = order.quantity - availableStock;
+    preview.producedQuantity = sos::model::ComputeProducedQuantity(preview.shortage, sample->yield);
+    preview.estimatedProductionMinutes = sample->avgProductionTime * preview.producedQuantity;
+    return preview;
 }
 
 void AppController::ApproveOrder(sos::model::Order& order) {
@@ -203,16 +226,12 @@ void AppController::ApproveOrder(sos::model::Order& order) {
     if (availableStock >= order.quantity) {
         order.status = sos::model::OrderStatus::CONFIRMED;
         dataStore_.UpdateOrder(order);
-        view_.ShowApprovalResultConfirmed(order.id);
+        view_.ShowApprovalResultConfirmed(FormatOrderNumber(order.id));
         return;
     }
 
     int shortage = order.quantity - availableStock;
-    // Sample::yield is documented as being in (0, 1] with a default of 1.0
-    // (PRD.md 5.1); guard against a degenerate 0 value so this never
-    // divides by zero.
-    double yield = (sample->yield > 0.0) ? sample->yield : 1.0;
-    int producedQuantity = static_cast<int>(std::ceil(static_cast<double>(shortage) / yield));
+    int producedQuantity = sos::model::ComputeProducedQuantity(shortage, sample->yield);
 
     order.status = sos::model::OrderStatus::PRODUCING;
     dataStore_.UpdateOrder(order);
@@ -230,7 +249,12 @@ void AppController::ApproveOrder(sos::model::Order& order) {
     queueItem.status = sos::model::ProductionQueueStatus::WAITING;
     dataStore_.AddProductionQueueItem(queueItem);
 
-    view_.ShowApprovalResultProducing(order.id, shortage, producedQuantity);
+    view_.ShowApprovalResultProducing(FormatOrderNumber(order.id), shortage, producedQuantity);
+}
+
+std::string AppController::FormatOrderNumber(int orderId) const {
+    return view_.FormatOrderNumber(sos::model::FormatLocalTime(sos::model::CurrentLocalTime(), "%Y%m%d"),
+                                    orderId);
 }
 
 void AppController::Run() {

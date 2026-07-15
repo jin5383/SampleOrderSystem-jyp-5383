@@ -1,5 +1,6 @@
 #include "MonitoringController.h"
 
+#include "../Model/DateTimeUtils.h"
 #include "../Model/Order.h"
 #include "../Model/ProductionScheduler.h"
 #include "../Model/Sample.h"
@@ -79,6 +80,7 @@ void MonitoringController::Run() {
 
     view_.ClearScreen();
     view_.PrintHeader("4. 모니터링");
+    view_.ShowCurrentDateTime(sos::model::FormatLocalTime(sos::model::CurrentLocalTime(), "%Y-%m-%d %H:%M:%S"));
 
     view_.ShowOrderStatusCounts(BuildOrderStatusCounts());
     view_.ShowSampleStockStatusList(BuildSampleStockRows());

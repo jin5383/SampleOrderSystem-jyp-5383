@@ -1,5 +1,6 @@
 #include "ConsoleView.h"
 
+#include <algorithm>
 #include <cctype>
 #include <iomanip>
 #include <iostream>
@@ -11,6 +12,46 @@
 #endif
 
 namespace sos::view {
+
+namespace {
+
+// Approximates the terminal display width of `text` (UTF-8), treating each
+// Hangul/CJK codepoint (encoded as 3+ bytes in UTF-8) as occupying 2 terminal
+// columns and everything else as 1. std::setw() counts *bytes*, not display
+// columns, so it misaligns as soon as a column mixes Korean and ASCII/numeric
+// text of different lengths (e.g. sample/customer names next to "ID", "재고").
+size_t DisplayWidth(const std::string& text) {
+    size_t width = 0;
+    for (size_t i = 0; i < text.size();) {
+        const unsigned char first = static_cast<unsigned char>(text[i]);
+        size_t charBytes = 1;
+        if ((first & 0x80) == 0x00) {
+            charBytes = 1;
+        } else if ((first & 0xE0) == 0xC0) {
+            charBytes = 2;
+        } else if ((first & 0xF0) == 0xE0) {
+            charBytes = 3;
+        } else if ((first & 0xF8) == 0xF0) {
+            charBytes = 4;
+        }
+        width += (charBytes >= 3) ? 2 : 1;
+        i += charBytes;
+    }
+    return width;
+}
+
+// Right-pads `text` with spaces so its display width (see DisplayWidth)
+// reaches `targetWidth`, always leaving at least one separating space. Used
+// instead of std::setw() for any column that can contain Korean text, so a
+// long sample/customer name doesn't collapse the gap before the next column.
+std::string PadToDisplayWidth(const std::string& text, size_t targetWidth) {
+    const size_t width = DisplayWidth(text);
+    std::string result = text;
+    result.append(width < targetWidth ? targetWidth - width : 1, ' ');
+    return result;
+}
+
+} // namespace
 
 void ConsoleView::ClearScreen() const {
 #ifdef _WIN32
@@ -156,6 +197,29 @@ std::string ConsoleView::FormatSampleDisplayId(int sampleId) const {
     return stream.str();
 }
 
+std::optional<int> ConsoleView::ParseSampleDisplayId(const std::string& input) const {
+    size_t begin = input.find_first_not_of(" \t");
+    if (begin == std::string::npos) {
+        return std::nullopt;
+    }
+    size_t end = input.find_last_not_of(" \t");
+    std::string trimmed = input.substr(begin, end - begin + 1);
+
+    if (trimmed.size() < 3 || (trimmed[0] != 'S' && trimmed[0] != 's') || trimmed[1] != '-') {
+        return std::nullopt;
+    }
+    const std::string digits = trimmed.substr(2);
+    if (digits.empty() ||
+        !std::all_of(digits.begin(), digits.end(), [](unsigned char c) { return std::isdigit(c); })) {
+        return std::nullopt;
+    }
+    try {
+        return std::stoi(digits);
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
+}
+
 std::string ConsoleView::FormatOrderNumber(const std::string& yyyymmdd, int orderId) const {
     std::ostringstream stream;
     stream << "ORD-" << yyyymmdd << "-" << std::setw(4) << std::setfill('0') << orderId;
@@ -186,7 +250,7 @@ void ConsoleView::ShowReservedOrderList(const std::vector<ReservedOrderRow>& row
     std::cout << "[접수된 주문 목록] (RESERVED, 수량 단위: ea)\n";
     std::cout << "----------------------------------------\n";
     for (const ReservedOrderRow& row : rows) {
-        std::cout << row.listNumber << ". 주문ID " << row.orderId
+        std::cout << row.listNumber << ". 주문번호 " << row.orderNumber
                    << " | 시료: " << row.sampleName << " (재고 " << row.sampleStock << " ea)"
                    << " | 고객: " << row.customerName
                    << " | 주문수량: " << row.quantity << " ea\n";
@@ -198,27 +262,38 @@ void ConsoleView::ShowNoReservedOrders() const {
     std::cout << "접수된 주문(RESERVED)이 없습니다.\n";
 }
 
-void ConsoleView::ShowApprovalMenu(const ReservedOrderRow& row) const {
+void ConsoleView::ShowApprovalMenu(const ReservedOrderRow& row, const ApprovalPreview& preview) const {
     std::cout << "----------------------------------------\n";
-    std::cout << "주문ID " << row.orderId << " | 시료: " << row.sampleName
+    std::cout << "주문번호 " << row.orderNumber << " | 시료: " << row.sampleName
                << " | 고객: " << row.customerName
                << " | 주문수량: " << row.quantity << " ea\n";
+    if (preview.stockSufficient) {
+        std::cout << "  가용 재고 충분: 승인 시 즉시 CONFIRMED로 전환됩니다.\n";
+    } else {
+        std::cout << "  가용 재고 부족: 추가 생산 필요 " << preview.shortage << " ea"
+                   << " (생산 큐 등록 실생산량 " << preview.producedQuantity << " ea)"
+                   << ", 예상 생산시간 " << std::fixed << std::setprecision(1)
+                   << preview.estimatedProductionMinutes << "분\n";
+        std::cout.unsetf(std::ios::fixed);
+        std::cout << "  승인 시 PRODUCING으로 전환되며 생산 완료 후 자동으로 CONFIRMED로 전환됩니다.\n";
+    }
     std::cout << "1. 승인\n";
     std::cout << "2. 거절\n";
     std::cout << "0. 취소\n";
 }
 
-void ConsoleView::ShowApprovalResultConfirmed(int orderId) const {
-    std::cout << "주문ID " << orderId << " 승인 완료: 재고가 충분하여 즉시 CONFIRMED로 전환되었습니다.\n";
+void ConsoleView::ShowApprovalResultConfirmed(const std::string& orderNumber) const {
+    std::cout << "주문번호 " << orderNumber << " 승인 완료: 재고가 충분하여 즉시 CONFIRMED로 전환되었습니다.\n";
 }
 
-void ConsoleView::ShowApprovalResultProducing(int orderId, int shortage, int producedQuantity) const {
-    std::cout << "주문ID " << orderId << " 승인 완료: 가용 재고가 부족하여 PRODUCING으로 전환되었습니다.\n";
+void ConsoleView::ShowApprovalResultProducing(const std::string& orderNumber, int shortage,
+                                               int producedQuantity) const {
+    std::cout << "주문번호 " << orderNumber << " 승인 완료: 가용 재고가 부족하여 PRODUCING으로 전환되었습니다.\n";
     std::cout << "  부족분: " << shortage << " ea, 생산 큐 등록 실생산량: " << producedQuantity << " ea\n";
 }
 
-void ConsoleView::ShowRejectionResult(int orderId) const {
-    std::cout << "주문ID " << orderId << " 거절 완료: REJECTED로 전환되었습니다.\n";
+void ConsoleView::ShowRejectionResult(const std::string& orderNumber) const {
+    std::cout << "주문번호 " << orderNumber << " 거절 완료: REJECTED로 전환되었습니다.\n";
 }
 
 void ConsoleView::ShowSampleMenu() const {
@@ -291,16 +366,28 @@ void ConsoleView::ShowSampleList(const std::vector<sos::model::Sample>& samples)
         return;
     }
 
+    // 이름 컬럼 폭은 목록에 있는 가장 긴 이름 기준으로 동적으로 맞춘다(최소
+    // 20칸): 고정 폭이면 짧은 이름은 낭비, 긴 이름은 다음 컬럼과 붙어버려
+    // 줄 간격이 어긋난다.
+    size_t nameColumnWidth = 20;
+    for (const sos::model::Sample& sample : samples) {
+        nameColumnWidth = std::max(nameColumnWidth, DisplayWidth(sample.name));
+    }
+
     std::cout << "----------------------------------------\n";
-    std::cout << "번호  ID       이름                 평균생산시간   수율    재고\n";
+    std::cout << "번호  ID       " << PadToDisplayWidth("이름", nameColumnWidth)
+               << "평균생산시간      수율    재고\n";
     std::cout << "----------------------------------------\n";
     int index = 1;
     for (const sos::model::Sample& sample : samples) {
+        std::ostringstream avgTimeStream;
+        avgTimeStream << sample.avgProductionTime << " min/ea";
+
         std::cout << std::left << std::setw(6) << index
                    << std::setw(9) << FormatSampleDisplayId(sample.id)
-                   << std::setw(21) << sample.name
-                   << std::right << std::setw(10) << sample.avgProductionTime << "  "
-                   << std::setw(6) << sample.yield << "  "
+                   << PadToDisplayWidth(sample.name, nameColumnWidth)
+                   << std::setw(15) << avgTimeStream.str()
+                   << std::setw(8) << sample.yield
                    << sample.stock << " ea\n";
         ++index;
     }
@@ -312,6 +399,10 @@ std::string ConsoleView::ReadSearchKeyword() const {
     std::string keyword;
     std::getline(std::cin, keyword);
     return keyword;
+}
+
+void ConsoleView::ShowCurrentDateTime(const std::string& currentDateTime) const {
+    std::cout << "현재 일시   : " << currentDateTime << "\n\n";
 }
 
 void ConsoleView::ShowOrderStatusCounts(const OrderStatusCounts& counts) const {
@@ -336,14 +427,20 @@ void ConsoleView::ShowSampleStockStatusList(const std::vector<SampleStockRow>& r
         return;
     }
 
+    // ShowSampleList와 동일하게, 이름 컬럼 폭을 가장 긴 이름 기준으로 맞춘다.
+    size_t nameColumnWidth = 20;
+    for (const SampleStockRow& row : rows) {
+        nameColumnWidth = std::max(nameColumnWidth, DisplayWidth(row.sampleName));
+    }
+
     std::cout << "----------------------------------------\n";
-    std::cout << std::left << std::setw(9) << "ID" << std::setw(21) << "이름"
+    std::cout << std::left << std::setw(9) << "ID" << PadToDisplayWidth("이름", nameColumnWidth)
                << std::right << std::setw(8) << "재고" << std::setw(10) << "수요"
                << "   상태\n";
     std::cout << "----------------------------------------\n";
     for (const SampleStockRow& row : rows) {
         std::cout << std::left << std::setw(9) << FormatSampleDisplayId(row.sampleId)
-                   << std::setw(21) << row.sampleName
+                   << PadToDisplayWidth(row.sampleName, nameColumnWidth)
                    << std::right << std::setw(8) << row.stock << std::setw(10) << row.demand
                    << "   " << row.stockStatus << "\n";
     }

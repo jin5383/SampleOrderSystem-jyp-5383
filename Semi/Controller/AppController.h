@@ -31,6 +31,11 @@ private:
     // process.
     void HandleOrderApproval();
 
+    // Computes what approving `order` right now would do (PRD.md 7.3.1),
+    // for display on the approval confirmation screen before the user
+    // commits to 승인/거절/취소. Read-only; does not mutate dataStore_.
+    sos::view::ApprovalPreview BuildApprovalPreview(const sos::model::Order& order) const;
+
     // Approves a single RESERVED order in place: branches to
     // CONFIRMED/PRODUCING based on available stock (PRD.md 7.3.1) and, if
     // PRODUCING, registers a WAITING production queue item (interface
@@ -38,6 +43,13 @@ private:
     // controller only enqueues; advancing/completing the queue is out of
     // scope here).
     void ApproveOrder(sos::model::Order& order);
+
+    // Formats `orderId` as the full "ORD-YYYYMMDD-####" display string
+    // (ui-examples.md 3장) using today's date, matching OrderController's
+    // display convention (the date portion is not a stored field — PRD.md
+    // 5.2 12장 #3 — so it is always today's date, not the order's original
+    // creation date).
+    std::string FormatOrderNumber(int orderId) const;
 
     bool running_ = true;
     std::string dataFilePath_;

@@ -1,6 +1,7 @@
 #include "StockUtils.h"
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 namespace sos::model {
@@ -76,6 +77,11 @@ int ComputeReservedDemand(const Sample& sample, const std::vector<Order>& allOrd
         }
     }
     return demand;
+}
+
+int ComputeProducedQuantity(int shortage, double yield) {
+    const double effectiveYield = (yield > 0.0) ? yield : 1.0;
+    return static_cast<int>(std::ceil(static_cast<double>(shortage) / effectiveYield));
 }
 
 } // namespace sos::model

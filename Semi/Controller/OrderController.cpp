@@ -1,5 +1,8 @@
 #include "OrderController.h"
 
+#include <optional>
+#include <string>
+
 #include "../Model/DateTimeUtils.h"
 #include "../Model/Order.h"
 #include "../Model/Sample.h"
@@ -11,18 +14,21 @@ OrderController::OrderController(sos::model::DataStore& dataStore, sos::view::Co
 
 const sos::model::Sample* OrderController::PromptForExistingSample() {
     while (true) {
-        int sampleId = 0;
-        if (!view_.ReadInt("시료 ID > ", sampleId)) {
-            if (view_.IsInputClosed()) {
-                return nullptr; // stdin closed: treat as user cancel.
-            }
-            view_.ShowError("숫자를 입력해 주세요.");
-            continue;
+        std::string line = view_.ReadNonEmptyLine("시료 ID > ");
+        if (line.empty()) {
+            return nullptr; // stdin closed (ReadNonEmptyLine EOF guard): treat as user cancel.
         }
-        if (sampleId == 0) {
+        if (line == "0") {
             return nullptr; // user cancels
         }
-        const sos::model::Sample* sample = dataStore_.FindSample(sampleId);
+        // 시료 목록/조회 화면에 표시되는 "S-001" 형식 그대로 입력받는다
+        // (ui-examples.md 3장, ConsoleView::FormatSampleDisplayId와 대칭).
+        std::optional<int> sampleId = view_.ParseSampleDisplayId(line);
+        if (!sampleId.has_value()) {
+            view_.ShowError("시료 ID 형식이 올바르지 않습니다. (예: S-001)");
+            continue;
+        }
+        const sos::model::Sample* sample = dataStore_.FindSample(*sampleId);
         if (sample == nullptr) {
             view_.ShowError("존재하지 않는 시료 ID입니다. 다시 입력해 주세요.");
             continue;
