@@ -25,6 +25,10 @@
 
 Visual Studio (MSBuild) 기준으로 빌드한다.
 
+## 주의 사항
+
+종료 시에는 메인 메뉴에서 "0. 종료" 를 클릭해야지만 해당 세션의 정보가 저장된다.
+
 ### Visual Studio에서 빌드
 
 1. `Semi.slnx`를 Visual Studio로 연다.
