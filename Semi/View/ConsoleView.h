@@ -7,6 +7,8 @@
 #include <string>
 #include <vector>
 
+#include "../Model/Sample.h"
+
 namespace sos::view {
 
 // Summary block shown every time the main menu is (re)displayed
@@ -39,6 +41,17 @@ struct ReservedOrderRow {
     int sampleStock = 0;
     std::string customerName;
     int quantity = 0;
+};
+
+// Raw form input collected for sample registration (PRD.md 7.1). Basic
+// input-format validation (non-empty name, positive time, yield in (0,1])
+// happens while reading, matching the field definitions in PRD.md 5.1;
+// what to do with the resulting values (e.g. calling DataStore::AddSample)
+// remains a Controller responsibility.
+struct SampleRegistrationInput {
+    std::string name;
+    double avgProductionTime = 0.0;
+    double yield = 1.0;
 };
 
 class ConsoleView {
@@ -108,6 +121,29 @@ public:
     void ShowApprovalResultConfirmed(int orderId) const;
     void ShowApprovalResultProducing(int orderId, int shortage, int producedQuantity) const;
     void ShowRejectionResult(int orderId) const;
+
+    // ---- Sample management screens (PRD.md 7.1) ----
+
+    // Prints the "1. 시료 관리" sub-menu options (등록/조회/검색/이전 메뉴로).
+    // Reuse ReadMenuChoice() to read the selection, same as the main menu.
+    void ShowSampleMenu() const;
+
+    // Prompts for name/avgProductionTime/yield and re-prompts per field
+    // until each value satisfies the basic input format from PRD.md 5.1
+    // (non-empty name, avgProductionTime > 0, 0 < yield <= 1).
+    SampleRegistrationInput ReadSampleRegistrationInput() const;
+
+    // Shows a registration confirmation message with the sample's
+    // display-format id ("S-XXX", PRD.md 5.1 / 12장 #3).
+    void ShowSampleRegistered(const sos::model::Sample& sample) const;
+
+    // Renders the sample list (id formatted as "S-XXX", name,
+    // avgProductionTime, yield, current stock in "ea") handed in by the
+    // Controller. Shows a placeholder message when the list is empty.
+    void ShowSampleList(const std::vector<sos::model::Sample>& samples) const;
+
+    // Prompts for a name search keyword (PRD.md 7.1 시료 검색).
+    std::string ReadSearchKeyword() const;
 };
 
 } // namespace sos::view
