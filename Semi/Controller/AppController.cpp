@@ -1,12 +1,9 @@
 #include "AppController.h"
 
-#include <chrono>
 #include <cmath>
-#include <ctime>
-#include <iomanip>
-#include <sstream>
 #include <vector>
 
+#include "../Model/DateTimeUtils.h"
 #include "../Model/Order.h"
 #include "../Model/ProductionQueueItem.h"
 #include "../Model/ProductionScheduler.h"
@@ -20,23 +17,6 @@
 
 namespace sos::controller {
 
-namespace {
-
-std::string FormatCurrentDateTime() {
-    std::time_t now = std::time(nullptr);
-    std::tm localTime{};
-#ifdef _WIN32
-    localtime_s(&localTime, &now);
-#else
-    localtime_r(&now, &localTime);
-#endif
-    std::ostringstream stream;
-    stream << std::put_time(&localTime, "%Y-%m-%d %H:%M:%S");
-    return stream.str();
-}
-
-} // namespace
-
 AppController::AppController() : dataFilePath_(sos::model::kDefaultDataFilePath) {
     dataStore_.Load(dataFilePath_);
     // Catch up the FIFO production queue for time elapsed while the program
@@ -46,7 +26,8 @@ AppController::AppController() : dataFilePath_(sos::model::kDefaultDataFilePath)
 
 sos::view::MainMenuSummary AppController::BuildMainMenuSummary() const {
     sos::view::MainMenuSummary summary;
-    summary.currentDateTime = FormatCurrentDateTime();
+    summary.currentDateTime =
+        sos::model::FormatLocalTime(sos::model::CurrentLocalTime(), "%Y-%m-%d %H:%M:%S");
 
     const auto& samples = dataStore_.GetAllSamples();
     summary.sampleTypeCount = static_cast<int>(samples.size());

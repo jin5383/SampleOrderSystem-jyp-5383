@@ -1,33 +1,10 @@
 #include "OrderController.h"
 
-#include <chrono>
-#include <ctime>
-#include <iomanip>
-#include <sstream>
-
+#include "../Model/DateTimeUtils.h"
 #include "../Model/Order.h"
 #include "../Model/Sample.h"
 
 namespace sos::controller {
-
-namespace {
-
-// Creation date part ("YYYYMMDD") used for the ORD-YYYYMMDD-#### display
-// format (PRD.md 5.2 / ui-examples.md 3장). Only the date, not the time.
-std::string FormatCurrentDateYyyymmdd() {
-    std::time_t now = std::time(nullptr);
-    std::tm localTime{};
-#ifdef _WIN32
-    localtime_s(&localTime, &now);
-#else
-    localtime_r(&now, &localTime);
-#endif
-    std::ostringstream stream;
-    stream << std::put_time(&localTime, "%Y%m%d");
-    return stream.str();
-}
-
-} // namespace
 
 OrderController::OrderController(sos::model::DataStore& dataStore, sos::view::ConsoleView& view)
     : dataStore_(dataStore), view_(view) {}
@@ -95,7 +72,8 @@ void OrderController::CreateOrder() {
     // feat-order-approval's responsibility at approval time.
     sos::model::Order order = dataStore_.AddOrder(sampleId, customerName, quantity);
 
-    const std::string orderNumber = view_.FormatOrderNumber(FormatCurrentDateYyyymmdd(), order.id);
+    const std::string orderNumber = view_.FormatOrderNumber(
+        sos::model::FormatLocalTime(sos::model::CurrentLocalTime(), "%Y%m%d"), order.id);
     view_.ShowOrderCreated(orderNumber);
 }
 
