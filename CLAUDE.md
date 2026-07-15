@@ -13,11 +13,10 @@
 - [4. 영속성 계층 방침](#4-영속성-계층-방침)
 - [5. 공용 도메인 모델 원칙](#5-공용-도메인-모델-원칙)
 - [6. Phase/에이전트 구조 요약](#6-phase에이전트-구조-요약)
-- [7. TDD 원칙](#7-tdd-원칙)
-- [8. Clean Code 원칙](#8-clean-code-원칙)
-- [9. PoC 4종 참고 자산](#9-poc-4종-참고-자산)
-- [10. 커밋 컨벤션](#10-커밋-컨벤션)
-- [11. 문서/의사결정 규칙](#11-문서의사결정-규칙)
+- [7. Clean Code 원칙](#7-clean-code-원칙)
+- [8. PoC 4종 참고 자산](#8-poc-4종-참고-자산)
+- [9. 커밋 컨벤션](#9-커밋-컨벤션)
+- [10. 문서/의사결정 규칙](#10-문서의사결정-규칙)
 
 ---
 
@@ -115,18 +114,7 @@ Phase 4  release-prep (문서/커밋 정리, 최종 확인, 단일)
   `project-bootstrap`이 확정한 이후에는 구조적으로 변경하지 않는다 (버그 수정 등 예외 상황은
   `systematic-debugging` 스킬로 원인 분석 후 최소 변경).
 
-## 7. TDD 원칙
-
-- 새로운 도메인 로직(수율 계산, 실생산량 `ceil()` 계산, FIFO 큐, 상태 전이 로직 등)을 작성할 때는
-  `test-driven-development` 스킬을 사용하여 테스트를 먼저 작성한다 (Red → Green → Refactor).
-- 테스트는 상태 전이 규칙(`PRD.md` 4.3절의 5가지 전이 경로), 수율/실생산량 계산식, FIFO 순서 보장,
-  재고 판정 로직 등 명세에 정의된 계산/분기를 우선적으로 커버한다.
-- 막히는 문제(버그, 예상치 못한 동작)가 발생하면 임의로 우회하지 않고 `systematic-debugging` 스킬로
-  근본 원인을 파악한 뒤 수정한다.
-- 작업 완료를 보고하기 전에는 `verification-before-completion` 스킬에 따라 실제 빌드/실행 결과로
-  검증한다.
-
-## 8. Clean Code 원칙
+## 7. Clean Code 원칙
 
 - **네이밍**: PoC 컨벤션을 따라 클래스는 PascalCase, 멤버 변수는 camelCase(+ 트레일링 언더스코어,
   예: `nextSampleId_`), 함수는 PascalCase(`AddSample`, `GetAllSamples` 등 PoC 표기 준수).
@@ -137,8 +125,12 @@ Phase 4  release-prep (문서/커밋 정리, 최종 확인, 단일)
 - 코드 작성 완료 후에는 `requesting-code-review` 스킬로 리뷰를 요청하고, 리뷰 피드백은
   `receiving-code-review` 스킬 원칙에 따라 맹목적으로 수용하지 않고 기술적으로 타당성을 검증한 뒤
   반영한다. 리뷰 결과는 항상 사용자 확인을 받는다.
+- 막히는 문제(버그, 예상치 못한 동작)가 발생하면 임의로 우회하지 않고 `systematic-debugging` 스킬로
+  근본 원인을 파악한 뒤 수정한다.
+- 작업 완료를 보고하기 전에는 `verification-before-completion` 스킬에 따라 실제 빌드/실행 결과로
+  검증한다.
 
-## 9. PoC 4종 참고 자산
+## 8. PoC 4종 참고 자산
 
 아래 4개 Repository는 이미 구현이 완료된 PoC이며, 본 프로젝트의 구조적 기반이 된다. 임의로 다른
 아키텍처를 새로 창작하지 않고 아래 구조를 우선 재사용/확장한다.
@@ -150,7 +142,7 @@ Phase 4  release-prep (문서/커밋 정리, 최종 확인, 단일)
 | 데이터 모니터링 | [DataMonitor-jyp-5383](https://github.com/jin5383/DataMonitor-jyp-5383) | `DataRepository.h/cpp`, `Monitor.h/cpp` (콘솔 조회 방식) |
 | 더미 데이터 생성 | [DummyDataGenerator-jyp-5383](https://github.com/jin5383/DummyDataGenerator-jyp-5383) | `DataStore` + `DummyGenerator.h/cpp` (테스트 데이터 적재) |
 
-## 10. 커밋 컨벤션
+## 9. 커밋 컨벤션
 
 - 커밋은 기능/수정 단위로 의미 있게 나눈다 (한 커밋 = 한 가지 논리적 변경). 여러 기능을 하나의
   커밋에 뭉치지 않는다.
@@ -159,7 +151,7 @@ Phase 4  release-prep (문서/커밋 정리, 최종 확인, 단일)
   중복 제거`).
 - 작업 완료 후 병합/정리 방식은 `finishing-a-development-branch` 스킬을 따른다.
 
-## 11. 문서/의사결정 규칙
+## 10. 문서/의사결정 규칙
 
 - `PRD.md`, `CLAUDE.md`는 Phase 2 이후 모든 에이전트의 컨텍스트 기준이다. 두 문서와 상충하는 임의
   설계를 도입하지 않는다.
