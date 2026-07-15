@@ -4,4 +4,5 @@
     <Platform Name="x86" />
   </Configurations>
   <Project Path="Semi/Semi.vcxproj" Id="5809da07-ab14-4379-8512-9196fd2cddfa" />
+  <Project Path="SemiTests/SemiTests.vcxproj" Id="c4fe9e64-2afe-4e69-a98b-a0c2ae3a12a8" />
 </Solution>
