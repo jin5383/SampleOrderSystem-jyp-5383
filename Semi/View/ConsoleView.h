@@ -68,6 +68,29 @@ struct SampleRegistrationInput {
     double yield = 1.0;
 };
 
+// ---- 4. 모니터링 (PRD.md 7.4) ----
+
+// One row of the "상태별 주문 건수" table. REJECTED is intentionally not a
+// field here since it is excluded from monitoring aggregation (PRD.md 4.1).
+struct OrderStatusCounts {
+    int reservedCount = 0;
+    int confirmedCount = 0;
+    int producingCount = 0;
+    int releaseCount = 0;
+};
+
+// One row of the "시료별 재고 현황" table (PRD.md 7.4 / 7.3.1). `demand` is
+// the sum of CONFIRMED+PRODUCING order quantities for this sample
+// (sos::model::ComputeReservedDemand); `stockStatus` is the already-decided
+// 여유/부족/고갈 label so the View stays free of judgement logic.
+struct SampleStockRow {
+    int sampleId = 0;
+    std::string sampleName;
+    int stock = 0;
+    int demand = 0;
+    std::string stockStatus;
+};
+
 // Currently IN_PROGRESS queue item shown by "5. 생산라인 조회" (PRD.md 7.5).
 // `progressPercent` is already clamped to [0, 100] by the controller.
 struct ProductionInProgressInfo {
@@ -175,6 +198,16 @@ public:
 
     // Prompts for a name search keyword (PRD.md 7.1 시료 검색).
     std::string ReadSearchKeyword() const;
+
+    // ---- 4. 모니터링 (PRD.md 7.4) ----
+
+    // Shows the 상태별 주문 건수 table (RESERVED/CONFIRMED/PRODUCING/RELEASE;
+    // REJECTED is excluded from aggregation per PRD.md 4.1).
+    void ShowOrderStatusCounts(const OrderStatusCounts& counts) const;
+
+    // Shows the 시료별 재고 현황 table (stock + 여유/부족/고갈 status per
+    // sample). Shows a placeholder message when there are no samples.
+    void ShowSampleStockStatusList(const std::vector<SampleStockRow>& rows) const;
 
     // ---- 5. 생산라인 조회 (PRD.md 7.5) ----
 

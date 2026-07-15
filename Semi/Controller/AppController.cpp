@@ -12,6 +12,7 @@
 #include "../Model/ProductionScheduler.h"
 #include "../Model/Sample.h"
 #include "../Model/StockUtils.h"
+#include "MonitoringController.h"
 #include "OrderController.h"
 #include "ProductionLineController.h"
 #include "SampleController.h"
@@ -88,12 +89,11 @@ void AppController::HandleMenuSelection(int choice) {
         case 3:
             HandleOrderApproval();
             break;
-        case 4:
-            view_.ClearScreen();
-            view_.PrintHeader("4. 모니터링");
-            view_.ShowNotImplemented("모니터링");
-            view_.WaitForEnter();
+        case 4: {
+            MonitoringController monitoringController(dataStore_, view_);
+            monitoringController.Run();
             break;
+        }
         case 5: {
             view_.ClearScreen();
             view_.PrintHeader("5. 생산라인 조회");

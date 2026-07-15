@@ -68,4 +68,14 @@ int ComputeClaimedQuantity(const Sample& sample, const std::vector<Order>& allOr
     return 0;
 }
 
+int ComputeReservedDemand(const Sample& sample, const std::vector<Order>& allOrders) {
+    int demand = 0;
+    for (const Order& order : allOrders) {
+        if (order.sampleId == sample.id && IsUnreleasedReservation(order.status)) {
+            demand += order.quantity;
+        }
+    }
+    return demand;
+}
+
 } // namespace sos::model

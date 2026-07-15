@@ -46,4 +46,13 @@ int ComputeAvailableStock(const Sample& sample, const std::vector<Order>& allOrd
 // `sample.stock - ComputeAvailableStock(sample, allOrders)`.
 int ComputeClaimedQuantity(const Sample& sample, const std::vector<Order>& allOrders, int orderId);
 
+// Computes the total quantity "demanded" against `sample`'s physical stock
+// by orders that have been approved but not yet shipped: the sum of
+// Order::quantity across all CONFIRMED + PRODUCING orders for this sample
+// (PRD.md 7.4, 12장 #1). Used by feat-monitoring to decide 여유/부족/고갈
+// (this is the same order set as ComputeAvailableStock's reservation walk,
+// but reports the raw demand total rather than the derived available
+// stock).
+int ComputeReservedDemand(const Sample& sample, const std::vector<Order>& allOrders);
+
 } // namespace sos::model

@@ -279,6 +279,42 @@ std::string ConsoleView::ReadSearchKeyword() const {
     return keyword;
 }
 
+void ConsoleView::ShowOrderStatusCounts(const OrderStatusCounts& counts) const {
+    const int totalCount = counts.reservedCount + counts.confirmedCount +
+                            counts.producingCount + counts.releaseCount;
+
+    std::cout << "[상태별 주문 건수] (REJECTED는 집계에서 제외)\n";
+    std::cout << "----------------------------------------\n";
+    std::cout << std::left << std::setw(14) << "RESERVED" << counts.reservedCount << " 건\n";
+    std::cout << std::left << std::setw(14) << "CONFIRMED" << counts.confirmedCount << " 건\n";
+    std::cout << std::left << std::setw(14) << "PRODUCING" << counts.producingCount << " 건\n";
+    std::cout << std::left << std::setw(14) << "RELEASE" << counts.releaseCount << " 건\n";
+    std::cout << "----------------------------------------\n";
+    std::cout << std::left << std::setw(14) << "합계" << totalCount << " 건\n";
+    std::cout << "----------------------------------------\n";
+}
+
+void ConsoleView::ShowSampleStockStatusList(const std::vector<SampleStockRow>& rows) const {
+    std::cout << "\n[시료별 재고 현황] (수량 단위: ea)\n";
+    if (rows.empty()) {
+        ShowMessage("등록된 시료가 없습니다.");
+        return;
+    }
+
+    std::cout << "----------------------------------------\n";
+    std::cout << std::left << std::setw(9) << "ID" << std::setw(21) << "이름"
+               << std::right << std::setw(8) << "재고" << std::setw(10) << "수요"
+               << "   상태\n";
+    std::cout << "----------------------------------------\n";
+    for (const SampleStockRow& row : rows) {
+        std::cout << std::left << std::setw(9) << FormatSampleDisplayId(row.sampleId)
+                   << std::setw(21) << row.sampleName
+                   << std::right << std::setw(8) << row.stock << std::setw(10) << row.demand
+                   << "   " << row.stockStatus << "\n";
+    }
+    std::cout << "----------------------------------------\n";
+}
+
 void ConsoleView::ShowConfirmedOrderList(const std::vector<ConfirmedOrderRow>& rows) const {
     std::cout << "[출고 대기 주문 목록] (CONFIRMED, 수량 단위: ea)\n";
     std::cout << "----------------------------------------\n";
