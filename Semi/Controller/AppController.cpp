@@ -141,6 +141,11 @@ void AppController::HandleOrderApproval() {
 
         view_.ShowReservedOrderList(rows);
         int selection = view_.ReadChoice("처리할 주문 번호를 선택하세요 (0: 이전 메뉴로): ");
+        if (selection == -1 && view_.IsInputClosed()) {
+            // stdin closed: stop re-prompting and let the caller unwind back
+            // to Run(), which will save and shut down.
+            return;
+        }
         if (selection == 0) {
             return;
         }
@@ -164,6 +169,9 @@ void AppController::HandleOrderApproval() {
         view_.ShowApprovalMenu(selectedRow);
         int actionChoice = view_.ReadChoice("선택 (1: 승인, 2: 거절, 0: 취소): ");
 
+        if (actionChoice == -1 && view_.IsInputClosed()) {
+            return;
+        }
         if (actionChoice == 0) {
             continue;
         }
@@ -230,6 +238,13 @@ void AppController::Run() {
         ShowMainMenuAndSummary();
         int choice = view_.ReadMenuChoice();
         if (choice == -1) {
+            if (view_.IsInputClosed()) {
+                // stdin closed (e.g. piped input exhausted): stop re-prompting
+                // forever and shut down the same way "0. 종료" would.
+                dataStore_.Save(dataFilePath_);
+                running_ = false;
+                break;
+            }
             view_.ShowError("숫자를 입력해 주세요.");
             view_.WaitForEnter();
             continue;

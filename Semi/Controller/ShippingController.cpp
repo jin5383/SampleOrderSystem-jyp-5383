@@ -48,6 +48,11 @@ void ShippingController::Run() {
 
         view_.ShowConfirmedOrderList(rows);
         int selection = view_.ReadChoice("출고 처리할 주문 번호를 선택하세요 (0: 이전 메뉴로): ");
+        if (selection == -1 && view_.IsInputClosed()) {
+            // stdin closed: stop re-prompting and unwind back to Run()'s
+            // caller instead of looping forever.
+            return;
+        }
         if (selection == 0) {
             return;
         }
@@ -71,6 +76,9 @@ void ShippingController::Run() {
         view_.ShowShippingConfirmation(selectedRow);
         int actionChoice = view_.ReadChoice("선택 (1: 출고 처리, 0: 취소): ");
 
+        if (actionChoice == -1 && view_.IsInputClosed()) {
+            return;
+        }
         if (actionChoice == 1) {
             ShipOrder(*order);
         } else if (actionChoice == 0) {

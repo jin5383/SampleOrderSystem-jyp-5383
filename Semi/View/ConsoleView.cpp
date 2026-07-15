@@ -1,5 +1,6 @@
 #include "ConsoleView.h"
 
+#include <cctype>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -51,6 +52,15 @@ int ConsoleView::ReadMenuChoice() const {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return -1;
     }
+    // Reject trailing non-whitespace garbage after the number (e.g. "5abc"),
+    // matching ReadInt's rule (PRD.md 6장 "숫자가 아닌 값" 재입력 규칙). EOF
+    // right after the digits is still a valid terminator, not garbage.
+    const int next = std::cin.peek();
+    if (next != EOF && next != '\n' && !std::isspace(next)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return -1;
+    }
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     return choice;
 }
@@ -58,6 +68,10 @@ int ConsoleView::ReadMenuChoice() const {
 int ConsoleView::ReadChoice(const std::string& prompt) const {
     std::cout << prompt;
     return ReadMenuChoice();
+}
+
+bool ConsoleView::IsInputClosed() const {
+    return std::cin.eof();
 }
 
 void ConsoleView::ShowNotImplemented(const std::string& menuName) const {
@@ -85,6 +99,16 @@ bool ConsoleView::ReadInt(const std::string& prompt, int& outValue) const {
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
         return false;
     }
+    // Reject trailing non-whitespace garbage after the number (e.g. "5abc")
+    // instead of silently truncating it, per PRD.md 6장 "숫자가 아닌 값" 재입력
+    // 규칙. EOF right after the digits (no trailing newline) is still a
+    // valid terminator, not garbage.
+    const int next = std::cin.peek();
+    if (next != EOF && next != '\n' && !std::isspace(next)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return false;
+    }
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     outValue = value;
     return true;
@@ -94,7 +118,12 @@ std::string ConsoleView::ReadNonEmptyLine(const std::string& prompt) const {
     std::string line;
     while (true) {
         std::cout << prompt;
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line)) {
+            // stdin closed: stop retrying forever and hand back whatever
+            // (possibly empty) line we have; the caller is expected to
+            // treat an empty result the same as an explicit cancel.
+            return line;
+        }
         if (!line.empty()) {
             return line;
         }
@@ -106,7 +135,11 @@ bool ConsoleView::ReadYesNo(const std::string& prompt) const {
     std::string line;
     while (true) {
         std::cout << prompt;
-        std::getline(std::cin, line);
+        if (!std::getline(std::cin, line)) {
+            // stdin closed: default to "N" (cancel) instead of retrying
+            // forever.
+            return false;
+        }
         if (!line.empty() && (line[0] == 'Y' || line[0] == 'y')) {
             return true;
         }
@@ -221,7 +254,8 @@ SampleRegistrationInput ConsoleView::ReadSampleRegistrationInput() const {
         }
         std::istringstream stream(line);
         double value = 0.0;
-        if ((stream >> value) && value > 0.0) {
+        std::string trailing;
+        if ((stream >> value) && value > 0.0 && !(stream >> trailing)) {
             input.avgProductionTime = value;
             break;
         }
@@ -236,7 +270,8 @@ SampleRegistrationInput ConsoleView::ReadSampleRegistrationInput() const {
         }
         std::istringstream stream(line);
         double value = 0.0;
-        if ((stream >> value) && value > 0.0 && value <= 1.0) {
+        std::string trailing;
+        if ((stream >> value) && value > 0.0 && value <= 1.0 && !(stream >> trailing)) {
             input.yield = value;
             break;
         }

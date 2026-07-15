@@ -129,6 +129,12 @@ public:
     // valid integer.
     int ReadChoice(const std::string& prompt) const;
 
+    // Returns true once stdin has reached end-of-file. Callers that
+    // re-prompt in a loop after ReadMenuChoice()/ReadChoice() returns -1
+    // must check this first and exit gracefully instead of re-prompting
+    // forever against a stream that can no longer produce input.
+    bool IsInputClosed() const;
+
     void ShowNotImplemented(const std::string& menuName) const;
     void ShowMessage(const std::string& message) const;
     void ShowError(const std::string& message) const;

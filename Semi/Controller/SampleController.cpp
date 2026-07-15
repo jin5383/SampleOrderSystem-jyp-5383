@@ -16,6 +16,12 @@ void SampleController::Run() {
         view_.ShowSampleMenu();
         int choice = view_.ReadMenuChoice();
 
+        if (choice == -1 && view_.IsInputClosed()) {
+            // stdin closed: stop re-prompting forever and unwind back to the
+            // main menu, which will detect the same closed stream and exit.
+            return;
+        }
+
         switch (choice) {
             case 1:
                 HandleRegister();
@@ -42,10 +48,11 @@ void SampleController::HandleRegister() {
     view_.PrintHeader("1-1. 시료 등록");
 
     sos::view::SampleRegistrationInput input = view_.ReadSampleRegistrationInput();
-    if (input.name.empty()) {
-        // Input stream closed/failed before a valid name was entered
-        // (see ConsoleView::ReadSampleRegistrationInput EOF guard); abort
-        // registration instead of adding a nameless sample.
+    if (input.name.empty() || input.avgProductionTime <= 0.0) {
+        // Input stream closed/failed before every field was validly entered
+        // (see ConsoleView::ReadSampleRegistrationInput EOF guard, which
+        // leaves later fields at their invalid defaults); abort registration
+        // instead of adding a nameless/zero-time sample.
         view_.ShowError("시료 등록이 취소되었습니다.");
         view_.WaitForEnter();
         return;
