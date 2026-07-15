@@ -9,6 +9,7 @@
 #include <string>
 
 #include "../Model/DataStore.h"
+#include "../Model/Order.h"
 #include "../View/ConsoleView.h"
 
 namespace sos::controller {
@@ -24,6 +25,19 @@ private:
     void ShowMainMenuAndSummary();
     void HandleMenuSelection(int choice);
     sos::view::MainMenuSummary BuildMainMenuSummary() const;
+
+    // 3. 주문 승인/거절 (PRD.md 7.3/7.3.1). Loops showing the RESERVED
+    // order list until the user backs out (0) or there is nothing left to
+    // process.
+    void HandleOrderApproval();
+
+    // Approves a single RESERVED order in place: branches to
+    // CONFIRMED/PRODUCING based on available stock (PRD.md 7.3.1) and, if
+    // PRODUCING, registers a WAITING production queue item (interface
+    // contract shared with feat-production-line, PRD.md 5.5/7.5 — this
+    // controller only enqueues; advancing/completing the queue is out of
+    // scope here).
+    void ApproveOrder(sos::model::Order& order);
 
     bool running_ = true;
     std::string dataFilePath_;

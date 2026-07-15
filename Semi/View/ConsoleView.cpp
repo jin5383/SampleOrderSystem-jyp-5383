@@ -55,6 +55,11 @@ int ConsoleView::ReadMenuChoice() const {
     return choice;
 }
 
+int ConsoleView::ReadChoice(const std::string& prompt) const {
+    std::cout << prompt;
+    return ReadMenuChoice();
+}
+
 void ConsoleView::ShowNotImplemented(const std::string& menuName) const {
     std::cout << "[" << menuName << "] 기능은 아직 구현 예정입니다.\n";
 }
@@ -142,6 +147,45 @@ void ConsoleView::ShowOrderCreated(const std::string& orderNumber) const {
 
 void ConsoleView::ShowOrderCancelled() const {
     std::cout << "예약 접수를 취소했습니다.\n";
+}
+
+void ConsoleView::ShowReservedOrderList(const std::vector<ReservedOrderRow>& rows) const {
+    std::cout << "[접수된 주문 목록] (RESERVED, 수량 단위: ea)\n";
+    std::cout << "----------------------------------------\n";
+    for (const ReservedOrderRow& row : rows) {
+        std::cout << row.listNumber << ". 주문ID " << row.orderId
+                   << " | 시료: " << row.sampleName << " (재고 " << row.sampleStock << " ea)"
+                   << " | 고객: " << row.customerName
+                   << " | 주문수량: " << row.quantity << " ea\n";
+    }
+    std::cout << "----------------------------------------\n";
+}
+
+void ConsoleView::ShowNoReservedOrders() const {
+    std::cout << "접수된 주문(RESERVED)이 없습니다.\n";
+}
+
+void ConsoleView::ShowApprovalMenu(const ReservedOrderRow& row) const {
+    std::cout << "----------------------------------------\n";
+    std::cout << "주문ID " << row.orderId << " | 시료: " << row.sampleName
+               << " | 고객: " << row.customerName
+               << " | 주문수량: " << row.quantity << " ea\n";
+    std::cout << "1. 승인\n";
+    std::cout << "2. 거절\n";
+    std::cout << "0. 취소\n";
+}
+
+void ConsoleView::ShowApprovalResultConfirmed(int orderId) const {
+    std::cout << "주문ID " << orderId << " 승인 완료: 재고가 충분하여 즉시 CONFIRMED로 전환되었습니다.\n";
+}
+
+void ConsoleView::ShowApprovalResultProducing(int orderId, int shortage, int producedQuantity) const {
+    std::cout << "주문ID " << orderId << " 승인 완료: 가용 재고가 부족하여 PRODUCING으로 전환되었습니다.\n";
+    std::cout << "  부족분: " << shortage << " ea, 생산 큐 등록 실생산량: " << producedQuantity << " ea\n";
+}
+
+void ConsoleView::ShowRejectionResult(int orderId) const {
+    std::cout << "주문ID " << orderId << " 거절 완료: REJECTED로 전환되었습니다.\n";
 }
 
 } // namespace sos::view

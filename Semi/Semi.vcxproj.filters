@@ -49,6 +49,9 @@
     <ClCompile Include="Model\DataStore.cpp">
       <Filter>Model</Filter>
     </ClCompile>
+    <ClCompile Include="Model\StockUtils.cpp">
+      <Filter>Model</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Controller\AppController.h">
@@ -73,6 +76,9 @@
       <Filter>Model</Filter>
     </ClInclude>
     <ClInclude Include="Model\DataStore.h">
+      <Filter>Model</Filter>
+    </ClInclude>
+    <ClInclude Include="Model\StockUtils.h">
       <Filter>Model</Filter>
     </ClInclude>
   </ItemGroup>
