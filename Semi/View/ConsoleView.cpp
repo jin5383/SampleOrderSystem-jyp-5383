@@ -279,4 +279,40 @@ std::string ConsoleView::ReadSearchKeyword() const {
     return keyword;
 }
 
+void ConsoleView::ShowProductionInProgress(const ProductionInProgressInfo& info) const {
+    std::cout << "[현재 생산 중]\n";
+    std::cout << "----------------------------------------\n";
+    std::cout << "주문ID " << info.orderId << " | 시료: " << info.sampleName
+               << " | 실생산량: " << info.producedQuantity << " ea\n";
+
+    const int barWidth = 20;
+    const int filled = static_cast<int>(info.progressPercent / 100.0 * barWidth + 0.5);
+    std::cout << "진행률: [";
+    for (int i = 0; i < barWidth; ++i) {
+        std::cout << (i < filled ? '#' : '-');
+    }
+    std::cout << "] " << std::fixed << std::setprecision(1) << info.progressPercent << " %\n";
+    std::cout.unsetf(std::ios::fixed);
+    std::cout << "----------------------------------------\n";
+}
+
+void ConsoleView::ShowProductionQueueEmpty() const {
+    ShowMessage("생산 대기 중인 항목이 없습니다.");
+}
+
+void ConsoleView::ShowProductionWaitingList(const std::vector<ProductionWaitingRow>& rows) const {
+    std::cout << "[대기 중인 주문 목록] (FIFO 순서)\n";
+    std::cout << "----------------------------------------\n";
+    if (rows.empty()) {
+        std::cout << "대기 중인 주문이 없습니다.\n";
+    } else {
+        for (const ProductionWaitingRow& row : rows) {
+            std::cout << row.listNumber << ". 주문ID " << row.orderId
+                       << " | 시료: " << row.sampleName
+                       << " | 실생산량: " << row.producedQuantity << " ea\n";
+        }
+    }
+    std::cout << "----------------------------------------\n";
+}
+
 } // namespace sos::view
