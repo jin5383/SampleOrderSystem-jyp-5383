@@ -1,6 +1,7 @@
 #include "StockUtils.h"
 
 #include <algorithm>
+#include <utility>
 
 namespace sos::model {
 
@@ -10,9 +11,16 @@ bool IsUnreleasedReservation(OrderStatus status) {
     return status == OrderStatus::CONFIRMED || status == OrderStatus::PRODUCING;
 }
 
-} // namespace
-
-int ComputeAvailableStock(const Sample& sample, const std::vector<Order>& allOrders) {
+// Shared simulation core for ComputeAvailableStock/ComputeClaimedQuantity
+// (PRD.md 7.3.1, 12장 #2): walks every CONFIRMED/PRODUCING order for
+// `sample` in ascending Order::id order and returns, for each one in that
+// same order, how much of `sample`'s physical stock it claimed
+// (min(order.quantity, stock still unclaimed at that point)). Keeping this
+// walk in one place guarantees ComputeAvailableStock (total reserved) and
+// ComputeClaimedQuantity (one order's share) can never disagree with each
+// other (CLAUDE.md 7장 "중복 제거").
+std::vector<std::pair<const Order*, int>> ComputeClaimsInApprovalOrder(
+    const Sample& sample, const std::vector<Order>& allOrders) {
     std::vector<const Order*> reservingOrders;
     for (const Order& order : allOrders) {
         if (order.sampleId == sample.id && IsUnreleasedReservation(order.status)) {
@@ -25,6 +33,8 @@ int ComputeAvailableStock(const Sample& sample, const std::vector<Order>& allOrd
     std::sort(reservingOrders.begin(), reservingOrders.end(),
               [](const Order* lhs, const Order* rhs) { return lhs->id < rhs->id; });
 
+    std::vector<std::pair<const Order*, int>> claims;
+    claims.reserve(reservingOrders.size());
     int reserved = 0;
     for (const Order* order : reservingOrders) {
         int remainingAtApprovalTime = sample.stock - reserved;
@@ -33,9 +43,29 @@ int ComputeAvailableStock(const Sample& sample, const std::vector<Order>& allOrd
             claim = 0; // nothing left to claim; the rest was already a shortfall.
         }
         reserved += claim;
+        claims.emplace_back(order, claim);
     }
 
+    return claims;
+}
+
+} // namespace
+
+int ComputeAvailableStock(const Sample& sample, const std::vector<Order>& allOrders) {
+    int reserved = 0;
+    for (const auto& [order, claim] : ComputeClaimsInApprovalOrder(sample, allOrders)) {
+        reserved += claim;
+    }
     return sample.stock - reserved;
+}
+
+int ComputeClaimedQuantity(const Sample& sample, const std::vector<Order>& allOrders, int orderId) {
+    for (const auto& [order, claim] : ComputeClaimsInApprovalOrder(sample, allOrders)) {
+        if (order->id == orderId) {
+            return claim;
+        }
+    }
+    return 0;
 }
 
 } // namespace sos::model

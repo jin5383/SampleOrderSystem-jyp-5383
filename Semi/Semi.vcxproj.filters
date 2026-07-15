@@ -34,6 +34,9 @@
     <ClCompile Include="Controller\SampleController.cpp">
       <Filter>Controller</Filter>
     </ClCompile>
+    <ClCompile Include="Controller\ShippingController.cpp">
+      <Filter>Controller</Filter>
+    </ClCompile>
     <ClCompile Include="View\ConsoleView.cpp">
       <Filter>View</Filter>
     </ClCompile>
@@ -64,6 +67,9 @@
       <Filter>Controller</Filter>
     </ClInclude>
     <ClInclude Include="Controller\SampleController.h">
+      <Filter>Controller</Filter>
+    </ClInclude>
+    <ClInclude Include="Controller\ShippingController.h">
       <Filter>Controller</Filter>
     </ClInclude>
     <ClInclude Include="View\ConsoleView.h">

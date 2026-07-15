@@ -152,6 +152,7 @@
     <ClCompile Include="Controller\AppController.cpp" />
     <ClCompile Include="Controller\OrderController.cpp" />
     <ClCompile Include="Controller\SampleController.cpp" />
+    <ClCompile Include="Controller\ShippingController.cpp" />
     <ClCompile Include="View\ConsoleView.cpp" />
     <ClCompile Include="Model\Json.cpp" />
     <ClCompile Include="Model\Sample.cpp" />
@@ -164,6 +165,7 @@
     <ClInclude Include="Controller\AppController.h" />
     <ClInclude Include="Controller\OrderController.h" />
     <ClInclude Include="Controller\SampleController.h" />
+    <ClInclude Include="Controller\ShippingController.h" />
     <ClInclude Include="View\ConsoleView.h" />
     <ClInclude Include="Model\Json.h" />
     <ClInclude Include="Model\Sample.h" />

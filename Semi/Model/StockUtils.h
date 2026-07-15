@@ -32,4 +32,18 @@ namespace sos::model {
 // requested quantity rather than clamping to zero.
 int ComputeAvailableStock(const Sample& sample, const std::vector<Order>& allOrders);
 
+// Computes how much of `sample`'s physical stock the single order
+// identified by `orderId` actually claimed, using the exact same
+// simulation as ComputeAvailableStock (same-sample CONFIRMED/PRODUCING
+// orders walked in ascending Order::id order, each claiming
+// min(order.quantity, stock still unclaimed at that point) — PRD.md 7.3.1,
+// 12장 #2). Used by feat-shipping (PRD.md 7.6) to know exactly how much to
+// subtract from Sample::stock when a CONFIRMED order is RELEASEd.
+//
+// Returns 0 if `orderId` does not refer to a CONFIRMED/PRODUCING order for
+// this sample (nothing claimed). By construction, summing this function's
+// result over every CONFIRMED/PRODUCING order for `sample` equals
+// `sample.stock - ComputeAvailableStock(sample, allOrders)`.
+int ComputeClaimedQuantity(const Sample& sample, const std::vector<Order>& allOrders, int orderId);
+
 } // namespace sos::model

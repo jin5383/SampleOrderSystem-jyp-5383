@@ -43,6 +43,19 @@ struct ReservedOrderRow {
     int quantity = 0;
 };
 
+// One row of the "CONFIRMED 주문 목록" (출고 대기) list shown by
+// 6. 출고 처리 (PRD.md 7.6). `listNumber` is the 1-based selection number
+// shown to the user; `orderId` is the underlying Order::id used to look the
+// order back up in DataStore once selected.
+struct ConfirmedOrderRow {
+    int listNumber = 0;
+    int orderId = 0;
+    std::string sampleName;
+    int sampleStock = 0;
+    std::string customerName;
+    int quantity = 0;
+};
+
 // Raw form input collected for sample registration (PRD.md 7.1). Basic
 // input-format validation (non-empty name, positive time, yield in (0,1])
 // happens while reading, matching the field definitions in PRD.md 5.1;
@@ -144,6 +157,26 @@ public:
 
     // Prompts for a name search keyword (PRD.md 7.1 시료 검색).
     std::string ReadSearchKeyword() const;
+
+    // ---- 6. 출고 처리 (PRD.md 7.6) ----
+
+    // Shows the CONFIRMED-only order list (already filtered/numbered by the
+    // controller).
+    void ShowConfirmedOrderList(const std::vector<ConfirmedOrderRow>& rows) const;
+
+    // Shown when there are currently no CONFIRMED orders to ship.
+    void ShowNoConfirmedOrders() const;
+
+    // Shows the detail of the order about to be shipped, before asking for
+    // the ship/cancel confirmation.
+    void ShowShippingConfirmation(const ConfirmedOrderRow& row) const;
+
+    // Shows the result after RELEASE-transitioning an order and deducting
+    // `claimedQuantity` from the sample's physical stock (PRD.md 7.6, 12장
+    // #4).
+    void ShowShippingResult(int orderId, int claimedQuantity) const;
+
+    void ShowShippingCancelled() const;
 };
 
 } // namespace sos::view

@@ -279,4 +279,38 @@ std::string ConsoleView::ReadSearchKeyword() const {
     return keyword;
 }
 
+void ConsoleView::ShowConfirmedOrderList(const std::vector<ConfirmedOrderRow>& rows) const {
+    std::cout << "[출고 대기 주문 목록] (CONFIRMED, 수량 단위: ea)\n";
+    std::cout << "----------------------------------------\n";
+    for (const ConfirmedOrderRow& row : rows) {
+        std::cout << row.listNumber << ". 주문ID " << row.orderId
+                   << " | 시료: " << row.sampleName << " (재고 " << row.sampleStock << " ea)"
+                   << " | 고객: " << row.customerName
+                   << " | 주문수량: " << row.quantity << " ea\n";
+    }
+    std::cout << "----------------------------------------\n";
+}
+
+void ConsoleView::ShowNoConfirmedOrders() const {
+    std::cout << "출고 대기 중인 주문(CONFIRMED)이 없습니다.\n";
+}
+
+void ConsoleView::ShowShippingConfirmation(const ConfirmedOrderRow& row) const {
+    std::cout << "----------------------------------------\n";
+    std::cout << "주문ID " << row.orderId << " | 시료: " << row.sampleName
+               << " | 고객: " << row.customerName
+               << " | 주문수량: " << row.quantity << " ea\n";
+    std::cout << "1. 출고 처리\n";
+    std::cout << "0. 취소\n";
+}
+
+void ConsoleView::ShowShippingResult(int orderId, int claimedQuantity) const {
+    std::cout << "주문ID " << orderId << " 출고 완료: RELEASE로 전환되었습니다.\n";
+    std::cout << "  재고 차감: " << claimedQuantity << " ea\n";
+}
+
+void ConsoleView::ShowShippingCancelled() const {
+    std::cout << "출고 처리를 취소했습니다.\n";
+}
+
 } // namespace sos::view

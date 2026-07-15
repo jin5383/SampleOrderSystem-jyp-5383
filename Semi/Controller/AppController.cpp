@@ -13,6 +13,7 @@
 #include "../Model/StockUtils.h"
 #include "OrderController.h"
 #include "SampleController.h"
+#include "ShippingController.h"
 
 namespace sos::controller {
 
@@ -94,12 +95,11 @@ void AppController::HandleMenuSelection(int choice) {
             view_.ShowNotImplemented("생산라인 조회");
             view_.WaitForEnter();
             break;
-        case 6:
-            view_.ClearScreen();
-            view_.PrintHeader("6. 출고 처리");
-            view_.ShowNotImplemented("출고 처리");
-            view_.WaitForEnter();
+        case 6: {
+            ShippingController shippingController(dataStore_, view_);
+            shippingController.Run();
             break;
+        }
         case 0:
             dataStore_.Save(dataFilePath_);
             running_ = false;
