@@ -1,7 +1,9 @@
 #include "ConsoleView.h"
 
+#include <iomanip>
 #include <iostream>
 #include <limits>
+#include <sstream>
 
 #ifdef _WIN32
 #include <cstdlib>
@@ -68,6 +70,78 @@ void ConsoleView::ShowError(const std::string& message) const {
 void ConsoleView::WaitForEnter() const {
     std::cout << "\n계속하려면 Enter 키를 누르세요...";
     std::cin.get();
+}
+
+bool ConsoleView::ReadInt(const std::string& prompt, int& outValue) const {
+    std::cout << prompt;
+    int value = 0;
+    if (!(std::cin >> value)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        return false;
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    outValue = value;
+    return true;
+}
+
+std::string ConsoleView::ReadNonEmptyLine(const std::string& prompt) const {
+    std::string line;
+    while (true) {
+        std::cout << prompt;
+        std::getline(std::cin, line);
+        if (!line.empty()) {
+            return line;
+        }
+        ShowError("빈 값은 입력할 수 없습니다. 다시 입력해 주세요.");
+    }
+}
+
+bool ConsoleView::ReadYesNo(const std::string& prompt) const {
+    std::string line;
+    while (true) {
+        std::cout << prompt;
+        std::getline(std::cin, line);
+        if (!line.empty() && (line[0] == 'Y' || line[0] == 'y')) {
+            return true;
+        }
+        if (!line.empty() && (line[0] == 'N' || line[0] == 'n')) {
+            return false;
+        }
+        ShowError("Y 또는 N을 입력해 주세요.");
+    }
+}
+
+std::string ConsoleView::FormatSampleDisplayId(int sampleId) const {
+    std::ostringstream stream;
+    stream << "S-" << std::setw(3) << std::setfill('0') << sampleId;
+    return stream.str();
+}
+
+std::string ConsoleView::FormatOrderNumber(const std::string& yyyymmdd, int orderId) const {
+    std::ostringstream stream;
+    stream << "ORD-" << yyyymmdd << "-" << std::setw(4) << std::setfill('0') << orderId;
+    return stream.str();
+}
+
+void ConsoleView::ShowOrderIntakeConfirmation(const OrderConfirmationInfo& info) const {
+    std::cout << "----------------------------------------\n";
+    std::cout << "입력 내용 확인\n";
+    std::cout << "시료    " << info.sampleName << "  (" << FormatSampleDisplayId(info.sampleId) << ")\n";
+    std::cout << "고객    " << info.customerName << "\n";
+    std::cout << "수량    " << info.quantity << " ea\n\n";
+}
+
+void ConsoleView::ShowOrderCreated(const std::string& orderNumber) const {
+    std::cout << "----------------------------------------\n";
+    std::cout << "예약 접수 완료.\n\n";
+    std::cout << "주문번호   " << orderNumber << "\n";
+    std::cout << "현재 상태  RESERVED\n\n";
+    std::cout << "※ 재고 확인은 [3] 승인 메뉴에서 직접 진행하세요.\n";
+}
+
+void ConsoleView::ShowOrderCancelled() const {
+    std::cout << "예약 접수를 취소했습니다.\n";
 }
 
 } // namespace sos::view

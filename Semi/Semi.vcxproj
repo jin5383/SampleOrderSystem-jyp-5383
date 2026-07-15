@@ -150,6 +150,7 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Controller\AppController.cpp" />
+    <ClCompile Include="Controller\OrderController.cpp" />
     <ClCompile Include="View\ConsoleView.cpp" />
     <ClCompile Include="Model\Json.cpp" />
     <ClCompile Include="Model\Sample.cpp" />
@@ -159,6 +160,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Controller\AppController.h" />
+    <ClInclude Include="Controller\OrderController.h" />
     <ClInclude Include="View\ConsoleView.h" />
     <ClInclude Include="Model\Json.h" />
     <ClInclude Include="Model\Sample.h" />

@@ -18,6 +18,15 @@ struct MainMenuSummary {
     int producingQueueCount = 0;  // current PRODUCING queue length
 };
 
+// Summary of a to-be-created order shown on the confirmation screen before
+// the reservation is committed (PRD.md 7.2, ui-examples.md 3장).
+struct OrderConfirmationInfo {
+    int sampleId = 0;
+    std::string sampleName;
+    std::string customerName;
+    int quantity = 0;
+};
+
 class ConsoleView {
 public:
     // Clears the screen so each new menu starts from a blank screen
@@ -41,6 +50,28 @@ public:
     // Pauses until the user presses Enter, used before clearing back to
     // the main menu.
     void WaitForEnter() const;
+
+    // ---- Generic input helpers (reusable by any feature) ----
+    // Prints prompt and reads an integer. Returns false (leaving outValue
+    // unchanged) if the input was not a valid integer.
+    bool ReadInt(const std::string& prompt, int& outValue) const;
+    // Prints prompt and re-prompts until a non-empty line is entered.
+    std::string ReadNonEmptyLine(const std::string& prompt) const;
+    // Prints prompt and re-prompts until the user answers Y/y or N/n.
+    // Returns true for Y, false for N.
+    bool ReadYesNo(const std::string& prompt) const;
+
+    // ---- Display-id formatting (view-layer responsibility, PRD.md 5.1/5.2) ----
+    // Formats Sample.id as the "S-001" style display id.
+    std::string FormatSampleDisplayId(int sampleId) const;
+    // Formats Order.id as "ORD-YYYYMMDD-####" given a creation date already
+    // formatted as "YYYYMMDD".
+    std::string FormatOrderNumber(const std::string& yyyymmdd, int orderId) const;
+
+    // ---- 2. 시료 주문 (order intake, PRD.md 7.2 / ui-examples.md 3장) ----
+    void ShowOrderIntakeConfirmation(const OrderConfirmationInfo& info) const;
+    void ShowOrderCreated(const std::string& orderNumber) const;
+    void ShowOrderCancelled() const;
 };
 
 } // namespace sos::view
