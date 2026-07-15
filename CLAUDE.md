@@ -44,12 +44,16 @@
   - `sos::controller` — 컨트롤러 계층 (예: `AppController`)
   - `sos::model` — 도메인 모델/데이터 계층 (예: `Sample`, `Order`, `OrderStatus`, `DataStore`)
   - `sos::view` — 콘솔 입출력/화면 렌더링 계층
-- 디렉터리 구조는 PoC `MVC_poc/Controller`, `MVC_poc/Model`, `MVC_poc/View`를 참고하여 본 저장소
-  내에도 역할별 디렉터리(`Controller/`, `Model/`, `View/`)로 분리한다. 신규 기능 추가 시 반드시
-  역할에 맞는 디렉터리에 파일을 위치시키고, MVC 계층을 섞어 쓰지 않는다 (예: View가 DataStore를
-  직접 조작하지 않고 Controller를 경유).
+- 디렉터리 구조는 PoC `MVC_poc/Controller`, `MVC_poc/Model`, `MVC_poc/View`를 참고하여, 실제 프로젝트
+  디렉터리(`Semi/`) 내에 역할별 디렉터리(`Semi/Controller/`, `Semi/Model/`, `Semi/View/`)로 분리한다.
+  신규 기능 추가 시 반드시 역할에 맞는 디렉터리에 파일을 위치시키고, MVC 계층을 섞어 쓰지 않는다
+  (예: View가 DataStore를 직접 조작하지 않고 Controller를 경유).
 - 파일명은 PascalCase 클래스명과 1:1로 대응한다 (예: `Sample.h`, `Order.h`, `DataStore.h`,
-  `Json.h`/`Json.cpp`).
+  `Json.h`/`Json.cpp`). 여러 기능이 공유하는 순수 계산/포맷팅 로직처럼 클래스 상태가 필요 없는
+  경우에는 예외적으로 PascalCase "Utils" 네임스페이스 파일(자유 함수 모음, 예: `StockUtils.h/cpp`,
+  `DateTimeUtils.h/cpp`)로 둘 수 있다. 이는 7장 "중복 제거" 원칙에 따라 `feat-order-approval`/
+  `feat-monitoring`/`feat-shipping`/`feat-production-line`이 공유하는 재고 예약 계산
+  (`ComputeAvailableStock` 등) 및 날짜/시간 포맷팅을 단일 구현으로 유지하기 위해 실제로 사용된 패턴이다.
 
 ## 4. 영속성 계층 방침
 
