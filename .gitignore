@@ -1,0 +1,17 @@
+# Visual Studio
+.vs/
+*.user
+Debug/
+Release/
+x64/
+x86/
+Win32/
+*.obj
+*.ilk
+*.pdb
+*.exe
+*.log
+
+# Claude Code local settings / secrets
+.claude/settings.local.json
+.mcp.json
