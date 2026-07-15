@@ -1,13 +1,27 @@
 #include "ConsoleView.h"
 
+#include <iomanip>
 #include <iostream>
 #include <limits>
+#include <sstream>
 
 #ifdef _WIN32
 #include <cstdlib>
 #endif
 
 namespace sos::view {
+
+namespace {
+
+// Display-only ID format (PRD.md 5.1 / 12장 #3): keep the "S-" prefix, but
+// the serial part is exactly Sample.id (no separate counter).
+std::string FormatSampleDisplayId(int id) {
+    std::ostringstream stream;
+    stream << "S-" << std::setw(3) << std::setfill('0') << id;
+    return stream.str();
+}
+
+} // namespace
 
 void ConsoleView::ClearScreen() const {
 #ifdef _WIN32
@@ -68,6 +82,97 @@ void ConsoleView::ShowError(const std::string& message) const {
 void ConsoleView::WaitForEnter() const {
     std::cout << "\n계속하려면 Enter 키를 누르세요...";
     std::cin.get();
+}
+
+void ConsoleView::ShowSampleMenu() const {
+    std::cout << "1. 시료 등록\n";
+    std::cout << "2. 시료 조회\n";
+    std::cout << "3. 시료 검색\n";
+    std::cout << "0. 이전 메뉴로\n";
+    std::cout << "----------------------------------------\n";
+    std::cout << "메뉴 번호를 입력하세요: ";
+}
+
+SampleRegistrationInput ConsoleView::ReadSampleRegistrationInput() const {
+    SampleRegistrationInput input;
+
+    while (true) {
+        std::cout << "시료 이름: ";
+        if (!std::getline(std::cin, input.name)) {
+            // stdin closed/failed (e.g. EOF): stop retrying instead of
+            // looping forever, and return whatever defaults we have.
+            return input;
+        }
+        if (!input.name.empty()) {
+            break;
+        }
+        ShowError("시료 이름은 비워둘 수 없습니다. 다시 입력해 주세요.");
+    }
+
+    while (true) {
+        std::cout << "평균 생산시간(분/ea): ";
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            return input;
+        }
+        std::istringstream stream(line);
+        double value = 0.0;
+        if ((stream >> value) && value > 0.0) {
+            input.avgProductionTime = value;
+            break;
+        }
+        ShowError("평균 생산시간은 0보다 큰 숫자여야 합니다. 다시 입력해 주세요.");
+    }
+
+    while (true) {
+        std::cout << "수율(0~1, 예: 0.9): ";
+        std::string line;
+        if (!std::getline(std::cin, line)) {
+            return input;
+        }
+        std::istringstream stream(line);
+        double value = 0.0;
+        if ((stream >> value) && value > 0.0 && value <= 1.0) {
+            input.yield = value;
+            break;
+        }
+        ShowError("수율은 0보다 크고 1 이하의 숫자여야 합니다. 다시 입력해 주세요.");
+    }
+
+    return input;
+}
+
+void ConsoleView::ShowSampleRegistered(const sos::model::Sample& sample) const {
+    ShowMessage("시료가 등록되었습니다. (ID: " + FormatSampleDisplayId(sample.id) + ")");
+}
+
+void ConsoleView::ShowSampleList(const std::vector<sos::model::Sample>& samples) const {
+    if (samples.empty()) {
+        ShowMessage("등록된 시료가 없습니다.");
+        return;
+    }
+
+    std::cout << "----------------------------------------\n";
+    std::cout << "번호  ID       이름                 평균생산시간   수율    재고\n";
+    std::cout << "----------------------------------------\n";
+    int index = 1;
+    for (const sos::model::Sample& sample : samples) {
+        std::cout << std::left << std::setw(6) << index
+                   << std::setw(9) << FormatSampleDisplayId(sample.id)
+                   << std::setw(21) << sample.name
+                   << std::right << std::setw(10) << sample.avgProductionTime << "  "
+                   << std::setw(6) << sample.yield << "  "
+                   << sample.stock << " ea\n";
+        ++index;
+    }
+    std::cout << "----------------------------------------\n";
+}
+
+std::string ConsoleView::ReadSearchKeyword() const {
+    std::cout << "검색할 시료 이름을 입력하세요: ";
+    std::string keyword;
+    std::getline(std::cin, keyword);
+    return keyword;
 }
 
 } // namespace sos::view

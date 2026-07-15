@@ -6,6 +6,7 @@
 #include <sstream>
 
 #include "../Model/Order.h"
+#include "SampleController.h"
 
 namespace sos::controller {
 
@@ -59,12 +60,11 @@ void AppController::ShowMainMenuAndSummary() {
 
 void AppController::HandleMenuSelection(int choice) {
     switch (choice) {
-        case 1:
-            view_.ClearScreen();
-            view_.PrintHeader("1. 시료 관리");
-            view_.ShowNotImplemented("시료 관리");
-            view_.WaitForEnter();
+        case 1: {
+            SampleController sampleController(dataStore_, view_);
+            sampleController.Run();
             break;
+        }
         case 2:
             view_.ClearScreen();
             view_.PrintHeader("2. 시료 주문");
